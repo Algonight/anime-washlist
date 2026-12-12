@@ -105,6 +105,7 @@ textarea{width:100%;min-height:120px;font:16px/1.5 Outfit,sans-serif;padding:12p
 .pill.new{background:var(--acc);color:#fff;font-size:12px}
 .pop{position:fixed;right:16px;bottom:16px;z-index:20;width:min(400px,calc(100vw - 32px));max-height:70vh;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 .pop[hidden]{display:none}.poph{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.poph h2{font-size:18px}
+#install[hidden]{display:none}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10}
 #toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -130,6 +131,7 @@ header{padding-top:env(safe-area-inset-top)}
 <body>
 <header><div class="bar">
   <div class="logo">Mes <b>animés</b></div>
+  <button class="btn sm pri" id="install" hidden>Installer l'appli</button>
   <nav id="nav">
     <button data-v="list">Ma liste</button>
     <button data-v="discover">Découvrir</button>
@@ -141,6 +143,7 @@ header{padding-top:env(safe-area-inset-top)}
 <input type="file" id="importFile" accept="application/json" hidden>
 <div id="toast" role="status"></div>
 <aside id="pop" class="pop" hidden aria-live="polite"></aside>
+<aside id="ihelp" class="pop" hidden></aside>
 <script>
 {
 /* =========================================================
@@ -624,6 +627,29 @@ $('#importFile').addEventListener('change',async ev=>{
 });
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
 window.AniList=AniList;
+/* bouton Installer : invite native sur Android/PC, mode d'emploi sur iPhone */
+{
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const b=$('#install');let ev=null;
+  if(!standalone&&location.protocol==='https:'){
+    if(ios)b.hidden=false;
+    addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;b.hidden=false});
+    addEventListener('appinstalled',()=>{b.hidden=true;toast('Appli installée')});
+  }
+  b.addEventListener('click',async()=>{
+    if(ev){ev.prompt();const r=await ev.userChoice;ev=null;if(r.outcome==='accepted')b.hidden=true;return}
+    const h=$('#ihelp');
+    h.innerHTML=ios?`<div class="poph"><h2>Installer sur iPhone</h2><button class="btn sm" id="ihClose" aria-label="Fermer">✕</button></div>
+      <ol style="margin:0;padding-left:20px;line-height:1.8"><li>Ouvrez cette page dans <b>Safari</b>.</li><li>Touchez le bouton <b>Partager</b> (carré avec une flèche vers le haut).</li><li>Choisissez <b>Sur l'écran d'accueil</b>, puis <b>Ajouter</b>.</li></ol>`
+      :`<div class="poph"><h2>Installer l'appli</h2><button class="btn sm" id="ihClose" aria-label="Fermer">✕</button></div>
+      <p style="margin:0">Dans Chrome, ouvrez le menu <b>⋮</b> puis <b>Ajouter à l'écran d'accueil</b> (ou <b>Installer l'application</b>).</p>`;
+    h.hidden=false;
+  });
+  document.addEventListener('click',e=>{if(e.target.closest('#ihClose'))$('#ihelp').hidden=true});
+  /* sur Android, si l'invite n'arrive pas, on montre quand même le bouton avec le mode d'emploi */
+  if(!standalone&&!ios&&location.protocol==='https:'&&/android/i.test(navigator.userAgent))setTimeout(()=>{b.hidden=false},3000);
+}
 /* mode webapp : fonctionne hors-ligne une fois installé (seulement en https) */
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 go(location.hash.slice(1)||'list');
