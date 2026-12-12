@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mes animés</title>
+<meta name="theme-color" content="#14101c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mes animés">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14101c;--panel:#1f1929;--line:#2e2640;--ink:#f4f0fa;--mute:#a79fb8;--acc:#ff6b4a;--ok:#5fd39a;--wait:#f5c451}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+header{position:sticky;top:0;z-index:5;background:rgba(20,16,28,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{max-width:1240px;margin:auto;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.logo{font-weight:800;font-size:22px;margin-right:auto}.logo b{color:var(--acc)}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button,.btn{background:none;border:0;color:var(--mute);font:600 15px Outfit,sans-serif;padding:10px 14px;border-radius:999px;cursor:pointer;min-height:44px}
+nav button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.btn{background:var(--panel);color:var(--ink);border:1px solid var(--line);text-decoration:none;display:inline-flex;align-items:center}
+.btn.pri,.btn[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.card:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px 16px 60px}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:8px 0 6px}
+h2{font-size:22px;margin:0}
+.sub{color:var(--mute);margin:0 0 20px}
+.search{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.search input{flex:1 1 240px;font:16px Outfit,sans-serif;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}
+.grid.wide{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.filters{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:-8px 0 20px}
+.filters label{font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:4px}
+select,.filters input{font:16px Outfit,sans-serif;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px;width:100%}
+.syn{font-size:13px;color:#cfc7dd;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;margin:0}
+.done{color:var(--ok)}.live{color:var(--acc)}
+.more{display:flex;justify-content:center;margin-top:20px}
+.row{margin:0 0 32px}
+.rowh{display:flex;align-items:center;gap:8px;margin-bottom:12px}.rowh h2{margin-right:auto}.rowh .n{color:var(--mute);font-weight:400}
+.rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;scrollbar-width:thin}
+.rail>.card{flex:0 0 170px;scroll-snap-align:start}
+.card{background:var(--panel);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:transform .15s}
+.card:hover{transform:translateY(-3px)}
+.poster{position:relative}
+.card img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:var(--line)}
+.poster .pill{position:absolute;left:8px;top:8px}
+.card .b{padding:10px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card h3{font-size:15px;line-height:1.25;margin:0}
+.meta{font-size:13px;color:var(--mute)}
+.next{font-size:13px;color:var(--wait);font-weight:600}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--line)}
+.pill.watching{background:var(--acc);color:#fff}.pill.completed{background:var(--ok);color:#10261a}.pill.waiting{background:var(--wait);color:#2b2100}
+.empty{padding:40px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:16px}
+.status{font-size:13px;color:var(--mute);margin:-8px 0 16px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
+/* Détails */
+.hero{position:relative;margin:-20px -16px 24px;min-height:260px;background:var(--panel) center/cover;display:flex;align-items:flex-end}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,var(--bg) 8%,rgba(20,16,28,.55) 60%,rgba(20,16,28,.25))}
+.hero .in{position:relative;z-index:1;padding:20px 16px;display:flex;gap:20px;align-items:flex-end;width:100%;max-width:1240px}
+.hero img{width:140px;aspect-ratio:2/3;object-fit:cover;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.5);flex:none}
+.hero h1{margin:0 0 6px}
+.back{margin-bottom:12px}
+.det{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px}
+@media(max-width:800px){.det{grid-template-columns:minmax(0,1fr)}.hero img{width:100px}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:18px}
+.box h2{font-size:18px;margin-bottom:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.stars{display:flex;gap:4px}
+.stars button{background:none;border:0;font-size:34px;line-height:1;color:var(--line);cursor:pointer;min-width:44px;min-height:44px;padding:0}
+.stars button.on{color:var(--wait)}
+textarea{width:100%;min-height:120px;font:16px/1.5 Outfit,sans-serif;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.desc{color:#d9d2e6;white-space:pre-line}
+.saved{font-size:13px;color:var(--mute);min-height:20px}
+.btn.danger{background:none;border-color:#ff6b6b;color:#ff8a8a;margin-left:auto}
+.btn.danger:hover{background:#ff6b6b;color:#1a0d0d}
+.wt{color:var(--wait)}
+.poster .wlb{position:absolute;right:8px;top:8px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:rgba(20,16,28,.85);color:var(--acc);font-size:15px}
+.poster .cnt{position:absolute;right:8px;bottom:8px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(20,16,28,.85)}
+.seasons{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.seasons li{display:flex;gap:10px;align-items:center}
+.seasons img{width:40px;aspect-ratio:2/3;object-fit:cover;border-radius:6px;flex:none;background:var(--line)}
+.seasons b{font-size:14px;font-weight:600;line-height:1.25}
+.spin{display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp .8s linear infinite}
+.btn .spin{border-color:rgba(255,255,255,.3);border-top-color:currentColor}
+.btn:disabled{opacity:.8;cursor:progress}
+.skel{aspect-ratio:2/3.6;border-radius:12px;background:linear-gradient(100deg,var(--panel) 40%,var(--line) 50%,var(--panel) 60%) 0 0/200% 100%;animation:sh 1.2s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}@keyframes sh{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.spin,.skel{animation-duration:3s}}
+.badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--acc);color:#fff;font-size:12px;font-weight:800}
+.badge[hidden]{display:none}
+.nsec{margin-bottom:28px}.nsec h2{margin-bottom:10px}.nsec summary{cursor:pointer;font-weight:600;font-size:18px;min-height:44px;display:flex;align-items:center}
+.nlist{display:flex;flex-direction:column;gap:10px}
+.nitem{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;cursor:pointer}
+.nitem:hover{border-color:var(--mute)}.nitem.fresh{border-color:var(--acc)}
+.nitem img{width:52px;aspect-ratio:2/3;object-fit:cover;border-radius:8px;flex:none;background:var(--line)}
+.nitem b{font-size:15px}.rel{color:var(--ink);font-weight:400}
+.pill.new{background:var(--acc);color:#fff;font-size:12px}
+.pop{position:fixed;right:16px;bottom:16px;z-index:20;width:min(400px,calc(100vw - 32px));max-height:70vh;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.pop[hidden]{display:none}.poph{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.poph h2{font-size:18px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Téléphone : barre d'onglets en bas, marges des encoches */
+header{padding-top:env(safe-area-inset-top)}
+.bar,main{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+@media(max-width:640px){
+  header{backdrop-filter:none;background:var(--bg)}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:15;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;background:rgba(20,16,28,.97);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  nav button{font-size:12px;padding:8px 2px;border-radius:12px;position:relative}
+  nav .badge{position:absolute;top:2px;right:8px;margin:0}
+  main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+  .pop{bottom:calc(84px + env(safe-area-inset-bottom));right:12px}
+  #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+  .rail>.card{flex-basis:140px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+  .grid.wide{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+  .hero{min-height:220px}.hero .in{gap:14px}
+  .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="logo">Mes <b>animés</b></div>
+  <nav id="nav">
+    <button data-v="list">Ma liste</button>
+    <button data-v="discover">Découvrir</button>
+    <button data-v="watchlist">Watchlist</button>
+    <button data-v="notifs">Notifications<span class="badge" id="badge" hidden></span></button>
+  </nav>
+</div></header>
+<main id="main"><p class="sub">Chargement…</p></main>
+<input type="file" id="importFile" accept="application/json" hidden>
+<div id="toast" role="status"></div>
+<aside id="pop" class="pop" hidden aria-live="polite"></aside>
+<script>
+{
+/* =========================================================
+   Stockage local
+   ========================================================= */
+const KEY='mesAnimes.v1';
+const STATUS={watching:'En cours',waiting:'En attente de suite',completed:'Vu entièrement'};
+let store={entries:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.entries)store=s}catch(e){}
+/* la watchlist est un marqueur à part (comme des favoris), indépendant du statut */
+function migrate(){for(const e of Object.values(store.entries))if(e.status==='watchlist'){e.status=null;e.wl=true}}
+migrate();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){toast('Sauvegarde impossible dans ce navigateur')}}
+function setEntry(fr,patch){
+  const id=fr.id, old=store.entries[id]||{id,rating:0,review:'',addedAt:Date.now()};
+  const n={...old,...patch,media:fr.seasons?fr:old.media||fr,updatedAt:Date.now()};
+  if(!n.status&&!n.wl&&!n.rating&&!n.review)delete store.entries[id];else store.entries[id]=n;save();
+}
+function removeEntry(id){delete store.entries[id];save()}
+
+/* =========================================================
+   Client AniList
+   ========================================================= */
+const API='https://graphql.anilist.co';
+const FIELDS=`id siteUrl format episodes genres averageScore popularity status season seasonYear
+ title{romaji english native} coverImage{large extraLarge color} bannerImage
+ description(asHtml:false) startDate{year month day} endDate{year month day}
+ nextAiringEpisode{airingAt episode}
+ externalLinks{site url type language}
+ relations{edges{relationType node{id type format status title{romaji english} startDate{year month day}}}}`;
+/* File d'attente : une requête à la fois, au plus ~25 par minute (AniList en autorise 90, parfois réduit à 30) */
+const LIMIT=25, stamps=[];let queue=Promise.resolve();
+const sleep=ms=>new Promise(o=>setTimeout(o,ms));
+async function waitTurn(){
+  const now=Date.now();while(stamps.length&&now-stamps[0]>60000)stamps.shift();
+  if(stamps.length>=LIMIT){const w=60000-(now-stamps[0])+250;await countdown(w,'Pause pour respecter la limite d\'AniList');return waitTurn()}
+  stamps.push(Date.now());
+}
+async function countdown(ms,why){
+  const end=Date.now()+ms;
+  while(Date.now()<end){setBusy(`${why}, reprise dans ${Math.ceil((end-Date.now())/1000)} s…`);await sleep(Math.min(1000,end-Date.now()))}
+}
+function gql(query,variables={}){const p=queue.then(()=>send(query,variables));queue=p.catch(()=>{});return p}
+async function send(query,variables,tries=3){
+  await waitTurn();
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({query,variables})});
+  if(r.status===429&&tries>0){const w=+(r.headers.get('Retry-After')||30);await countdown(w*1000,'AniList est saturé');return send(query,variables,tries-1)}
+  const j=await r.json();
+  if(j.errors)throw new Error(j.errors.map(e=>e.message).join(', '));
+  return j.data;
+}
+/* Cache des fiches AniList, gardé dans le navigateur 24 h (6 h pour ce qui est en diffusion) */
+const CKEY='mesAnimes.cache.v1', cache=new Map(), ctime=new Map();
+const ttl=m=>['RELEASING','NOT_YET_RELEASED'].includes(m.status)?6*36e5:24*36e5;
+const fresh=id=>cache.has(id)&&Date.now()-ctime.get(id)<ttl(cache.get(id));
+try{const c=JSON.parse(localStorage.getItem(CKEY)||'{}');for(const [id,[t,m]] of Object.entries(c))if(Date.now()-t<ttl(m)){cache.set(+id,m);ctime.set(+id,t)}}catch(e){}
+let persistT;
+function persist(){clearTimeout(persistT);persistT=setTimeout(()=>{
+  const all=[...cache.keys()].sort((a,b)=>ctime.get(b)-ctime.get(a)).slice(0,700), o={};
+  for(const id of all)o[id]=[ctime.get(id),cache.get(id)];
+  try{localStorage.setItem(CKEY,JSON.stringify(o))}catch(e){try{localStorage.removeItem(CKEY)}catch(_){}}
+},1000)}
+const put=ms=>{const t=Date.now();for(const m of ms)if(m){cache.set(m.id,m);ctime.set(m.id,t)}persist();return ms};
+const AniList={
+  search(o={}){
+    const q=`query($p:Int,$s:String,$g:[String],$y:Int,$se:MediaSeason,$st:MediaStatus,$so:[MediaSort]){
+      Page(page:$p,perPage:30){pageInfo{hasNextPage}
+      media(type:ANIME,isAdult:false,search:$s,genre_in:$g,seasonYear:$y,season:$se,status:$st,sort:$so,format_in:[TV,TV_SHORT,ONA,MOVIE]){${FIELDS}}}}`;
+    return gql(q,{p:o.page||1,s:o.search||undefined,g:o.genres?.length?o.genres:undefined,y:o.year||undefined,se:o.season||undefined,st:o.status||undefined,so:[o.sort||(o.search?'SEARCH_MATCH':'TRENDING_DESC')]}).then(d=>{put(d.Page.media);return d.Page});
+  },
+  async many(ids){
+    const miss=[...new Set(ids)].filter(i=>!fresh(i));
+    for(let i=0;i<miss.length;i+=50){
+      const d=await gql(`query($ids:[Int]){Page(perPage:50){media(id_in:$ids,type:ANIME){${FIELDS}}}}`,{ids:miss.slice(i,i+50)});
+      put(d.Page.media);
+    }
+    return ids.map(i=>cache.get(i)).filter(Boolean);
+  },
+  genres(){return gql(`{GenreCollection}`).then(d=>d.GenreCollection)},
+  recos(ids){return gql(`query($ids:[Int]){Page(perPage:10){media(id_in:$ids,type:ANIME){id
+    recommendations(perPage:10,sort:RATING_DESC){nodes{rating mediaRecommendation{id}}}}}}`,{ids}).then(d=>d.Page.media)}
+};
+
+/* =========================================================
+   Regroupement des saisons en « animé » (franchise)
+   Une franchise = la chaîne PREQUEL/SEQUEL des formats TV, TV court, ONA, film.
+   ========================================================= */
+const FR_FORMATS=['TV','TV_SHORT','ONA','MOVIE'];
+const links=(m,type)=>(m?.relations?.edges||[]).filter(e=>e.relationType===type&&e.node.type==='ANIME'&&FR_FORMATS.includes(e.node.format)).map(e=>e.node.id);
+const rootMemo=new Map();
+async function rootsOf(ids){
+  const cur=new Map(ids.map(i=>[i,rootMemo.get(i)??i])), seen=new Map(ids.map(i=>[i,new Set([cur.get(i)])]));
+  for(let hop=0;hop<20;hop++){
+    await AniList.many([...new Set(cur.values())]);
+    let moved=false;
+    for(const [k,v] of cur){const p=links(cache.get(v),'PREQUEL').find(x=>!seen.get(k).has(x));
+      if(p){cur.set(k,p);seen.get(k).add(p);moved=true}}
+    if(!moved)break;
+  }
+  for(const [k,v] of cur)rootMemo.set(k,v);
+  return cur;
+}
+async function seasonsOf(roots){
+  const sets=new Map(roots.map(r=>[r,new Set([r])])), frontier=new Map(roots.map(r=>[r,[r]]));
+  for(let hop=0;hop<25&&[...frontier.values()].some(f=>f.length);hop++){
+    await AniList.many([...frontier.values()].flat());
+    for(const [r,f] of frontier){const nx=[];
+      for(const id of f)for(const s of links(cache.get(id),'SEQUEL'))if(!sets.get(r).has(s)){sets.get(r).add(s);nx.push(s)}
+      frontier.set(r,nx)}
+  }
+  return new Map([...sets].map(([r,s])=>[r,[...s].map(i=>cache.get(i)).filter(Boolean)]));
+}
+const dval=d=>d?.year?new Date(d.year,(d.month||12)-1,d.day||1).getTime():null;
+function buildFranchise(root,seasons){
+  seasons=seasons.slice().sort((a,b)=>(dval(a.startDate)??9e15)-(dval(b.startDate)??9e15));
+  let src=null;
+  for(const s of seasons){const e=(s.relations?.edges||[]).find(e=>e.relationType==='SOURCE'&&e.node.type==='MANGA');if(e){src=e.node;break}}
+  const last=seasons[seasons.length-1]||root;
+  const sts=seasons.map(s=>s.status);
+  let code,label;
+  if(sts.every(s=>s==='NOT_YET_RELEASED')){code='upcoming';label='Pas encore sorti'}
+  else if(sts.includes('RELEASING')){code='airing';label='En diffusion'}
+  else if(sts.includes('NOT_YET_RELEASED')){code='announced';label='Suite annoncée'}
+  else if(sts.includes('HIATUS')){code='waiting';label='En pause'}
+  else if(src&&['RELEASING','HIATUS'].includes(src.status)){code='waiting';label="En attente : l'œuvre originale continue"}
+  else{code='finished';label='Terminé'}
+  /* prochaine sortie */
+  let next=null;
+  for(const s of seasons){
+    let n=null;
+    if(s.nextAiringEpisode)n={when:s.nextAiringEpisode.airingAt*1000,text:`${seasons.length>1?title(s)+' : ':''}épisode ${s.nextAiringEpisode.episode} le ${fts(s.nextAiringEpisode.airingAt)}`};
+    else if(s.status==='NOT_YET_RELEASED'){const d=fdate(s.startDate);n={when:dval(s.startDate),text:d?`${title(s)} prévu : ${d}`:`${title(s)} annoncé, date inconnue`}}
+    if(n&&(!next||(n.when??9e15)<(next.when??9e15)))next=n;
+  }
+  const ext=[],sites=new Set();
+  for(const s of seasons.slice().reverse())for(const l of s.externalLinks||[])if(l.type==='STREAMING'&&safeUrl(l.url)&&!sites.has(l.site+l.language)){sites.add(l.site+l.language);ext.push(l)}
+  const fin=seasons.filter(s=>s.status==='FINISHED');
+  return{id:root.id,siteUrl:root.siteUrl,title:root.title,coverImage:root.coverImage,bannerImage:root.bannerImage||last.bannerImage,
+    description:root.description,genres:[...new Set(seasons.flatMap(s=>s.genres||[]))],externalLinks:ext,
+    startDate:seasons[0]?.startDate,endDate:code==='finished'?fin[fin.length-1]?.endDate:null,
+    episodes:seasons.reduce((t,s)=>t+(s.episodes||0),0)||null,fstatus:{code,label},next,
+    source:src?{status:src.status,format:src.format,title:title(src)}:null,
+    seasons:seasons.map(s=>({id:s.id,title:s.title,format:s.format,status:s.status,startDate:s.startDate,endDate:s.endDate,episodes:s.episodes,coverImage:{large:s.coverImage?.large}}))};
+}
+const frMemo=new Map();
+async function franchisesFor(ids,force){
+  if(force)for(const i of ids)cache.delete(i);
+  const rm=await rootsOf(ids);
+  const roots=[...new Set(ids.map(i=>rm.get(i)))];
+  const need=roots.filter(r=>force||!frMemo.has(r));
+  if(need.length){const sm=await seasonsOf(need);for(const r of need)frMemo.set(r,buildFranchise(cache.get(r),sm.get(r)||[cache.get(r)]))}
+  return roots.map(r=>frMemo.get(r)).filter(Boolean);
+}
+async function refreshAll(){
+  const ids=Object.keys(store.entries).map(Number);if(!ids.length)return;
+  try{
+    const rm=await rootsOf(ids);
+    /* migration : une entrée par saison -> une entrée par animé */
+    for(const id of ids){const r=rm.get(id);if(r!==id){const e=store.entries[id],o=store.entries[r];
+      store.entries[r]=o?{...o,status:o.status||e.status,wl:o.wl||e.wl,rating:o.rating||e.rating,review:o.review||e.review,id:r}:{...e,id:r};delete store.entries[id]}}
+    /* sortie passée depuis la dernière mise à jour : on force le rechargement de toutes les saisons */
+    const stale=Object.values(store.entries).filter(e=>e.media?.next?.when&&e.media.next.when<Date.now());
+    for(const e of stale)for(const s of e.media.seasons||[])cache.delete(s.id);
+    if(stale.length)await franchisesFor(stale.map(e=>e.id),true);
+    const fr=await franchisesFor(Object.keys(store.entries).map(Number));
+    for(const f of fr)if(store.entries[f.id])store.entries[f.id].media=f;
+    /* vu entièrement + nouvelle saison annoncée ou en diffusion -> repasse tout seul en attente de suite */
+    for(const e of Object.values(store.entries))
+      if(e.status==='completed'&&['announced','airing'].includes(e.media?.fstatus?.code)){e.status='waiting';e.auto=true;e.updatedAt=Date.now()}
+    save();
+  }catch(e){console.warn('Rafraîchissement impossible',e);updateBadge();if(!refreshAll.done){refreshAll.done=true;showPop()}return}
+  if(['list','watchlist','notifs'].includes(state.view))render();
+  updateBadge();if(!refreshAll.done){refreshAll.done=true;showPop()}
+}
+
+/* =========================================================
+   Utilitaires
+   ========================================================= */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https:\/\//.test(u||'')?u:'';
+function title(m){return m?.title?.english||m?.title?.romaji||'Sans titre'}
+const fts=t=>new Date(t*1000).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
+const fdate=d=>!d?.year?'':d.day?new Date(d.year,d.month-1,d.day).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):d.month?new Date(d.year,d.month-1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'}):String(d.year);
+const AIR={FINISHED:'Terminé',RELEASING:'En diffusion',NOT_YET_RELEASED:'Pas encore sorti',CANCELLED:'Annulé',HIATUS:'En pause'};
+const FMT={TV:'Série',TV_SHORT:'Série courte',ONA:'Web',MOVIE:'Film'};
+const SRC={RELEASING:'en cours de parution',FINISHED:'terminé',HIATUS:'en pause',CANCELLED:'arrêté',NOT_YET_RELEASED:'pas encore paru'};
+const streams=m=>(m.externalLinks||[]).filter(l=>l.type==='STREAMING'&&safeUrl(l.url));
+const clean=t=>String(t||'').replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,'').replace(/\n{3,}/g,'\n\n').trim();
+const isDone=m=>m?.fstatus?.code==='finished';
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+function setBusy(t){if(!t)return;const s=$('#st');if(s)loading(s,t);else toast(t)}
+function loading(el,t){el.innerHTML='<span class="spin" aria-hidden="true"></span>'+esc(t)}
+function airHtml(m){const c=m.fstatus?.code;return m.fstatus?`<span class="${c==='finished'?'done':c==='airing'?'live':c==='waiting'||c==='announced'?'wt':''}">${esc(m.fstatus.label)}</span>`:''}
+
+/* =========================================================
+   Vues
+   ========================================================= */
+const views={
+  list(){
+    const es=Object.values(store.entries).filter(e=>STATUS[e.status]);
+    if(!es.length)return `<h1>Ma liste</h1><div class="empty">Rien pour l'instant. Cherchez un animé dans « Découvrir » et ajoutez-le.</div>${toolsHtml()}`;
+    const by=s=>es.filter(e=>e.status===s).sort((a,b)=>b.updatedAt-a.updatedAt);
+    const waiting=by('waiting').sort((a,b)=>(a.media.next?.when||9e15)-(b.media.next?.when||9e15));
+    return `<h1>Ma liste</h1><p class="sub">${es.length} animé(s) suivis, toutes saisons regroupées. Cliquez sur une carte pour noter, donner votre avis ou changer le statut.</p>
+      ${rail('En cours',by('watching'))}${rail('En attente de suite',waiting)}${rail('Vus entièrement',by('completed'))}${toolsHtml()}`;
+  },
+  discover(){
+    const f=state.f, y=new Date().getFullYear();
+    const opt=(list,cur)=>list.map(([v,l])=>`<option value="${esc(v)}"${String(cur)===String(v)?' selected':''}>${esc(l)}</option>`).join('');
+    return `<h1>Découvrir</h1><p class="sub">Des idées choisies selon vos goûts, et tout le catalogue AniList, une tuile par animé (saisons regroupées).</p>
+      <section class="row" id="recoRow"></section>
+      <form class="search" id="sf"><input id="q" type="search" placeholder="Chercher un animé (ex. Frieren)" value="${esc(state.q)}"><button class="btn pri">Chercher</button></form>
+      <div class="filters">
+        <label>Genre<select id="fg">${opt([['','Tous'],...state.genres.map(g=>[g,g])],f.genre)}</select></label>
+        <label>Année<select id="fy">${opt([['','Toutes'],...Array.from({length:y-1969},(_,i)=>[y+1-i,y+1-i])],f.year)}</select></label>
+        <label>Saison<select id="fs">${opt([['','Toutes'],['WINTER','Hiver'],['SPRING','Printemps'],['SUMMER','Été'],['FALL','Automne']],f.season)}</select></label>
+        <label>Statut<select id="fst">${opt([['','Tous'],['finished','Terminé'],['airing','En diffusion'],['waiting','En attente de suite'],['announced','Suite annoncée'],['upcoming','Pas encore sorti']],f.status)}</select></label>
+        <label>Trier par<select id="fso">${opt([['','Pertinence / tendances'],['POPULARITY_DESC','Popularité'],['SCORE_DESC','Mieux notés'],['START_DATE_DESC','Plus récents']],f.sort)}</select></label>
+        <label>Plateforme<input id="fp" list="plats" placeholder="ex. Crunchyroll" value="${esc(f.plat)}"></label>
+        <datalist id="plats">${['Crunchyroll','Netflix','ADN','Disney Plus','Amazon Prime Video','HIDIVE','YouTube'].map(p=>`<option value="${p}">`).join('')}</datalist>
+      </div>
+      <p class="status" id="st"></p><div class="grid wide" id="res"></div><div class="more" id="more"></div>`;
+  },
+  watchlist(){
+    const es=Object.values(store.entries).filter(e=>e.wl).sort((a,b)=>(b.wlAt||b.addedAt)-(a.wlAt||a.addedAt));
+    return `<h1>Watchlist</h1><p class="sub">${es.length} animé(s) mis de côté. La watchlist ne change pas le statut : un animé peut être en cours et dans la watchlist.</p>
+      ${es.length?`<div class="grid wide">${es.map(e=>card(e.media,e.status,false,true)).join('')}</div>`:`<div class="empty">Votre watchlist est vide. Ajoutez des animés depuis « Découvrir ».</div>`}`;
+  },
+  notifs(){
+    const it=notifItems(), g=k=>it.filter(i=>i.group===k);
+    const sec=(k,name,hint)=>{const l=g(k);return l.length?`<section class="nsec"><h2>${esc(name)} <span class="n">${l.length}</span></h2>${hint?`<p class="meta">${esc(hint)}</p>`:''}<div class="nlist">${l.map(nItem).join('')}</div></section>`:''};
+    const none=g('none');
+    const html=sec('new','Nouvelle saison pour un animé que vous aviez fini')+sec('week','Dans les 7 prochains jours')+sec('later','Plus tard')+sec('unknown','Suite annoncée, date inconnue')+
+      (none.length?`<details class="nsec"><summary>En attente, rien d'annoncé pour l'instant (${none.length})</summary><div class="nlist">${none.map(nItem).join('')}</div></details>`:'');
+    return `<h1>Notifications</h1><p class="sub">Prochaines sorties de vos animés en cours ou en attente, vérifiées sur AniList à chaque ouverture.</p>
+      ${html||`<div class="empty">Rien à signaler. Ajoutez des animés en cours ou en attente de suite pour suivre leurs sorties.</div>`}`;
+  },
+  detail(){
+    const e=store.entries[state.id], m=state.media||e?.media;
+    if(!m)return `<p class="sub">Chargement…</p>`;
+    const st=e?.status, nx=m.next, ls=streams(m), img=safeUrl(m.bannerImage)||safeUrl(m.coverImage?.extraLarge);
+    const ss=m.seasons||[];
+    /* boutons de statut : seulement celui qui a du sens selon que l'animé est fini ou non */
+    const keys=['watching',isDone(m)?'completed':'waiting'];
+    if(STATUS[st]&&!keys.includes(st))keys.push(st);
+    return `<div class="hero" style="background-image:url('${esc(img)}')"><div class="in">
+        <img src="${esc(safeUrl(m.coverImage?.large))}" alt="">
+        <div><button class="btn sm back" id="back">← Retour</button><h1>${esc(title(m))}</h1>
+        <div class="meta">${[ss.length>1?ss.length+' saisons / films':FMT[ss[0]?.format],m.episodes&&m.episodes+' épisodes',fdate(m.startDate)+(m.endDate?.year?' → '+fdate(m.endDate):'')].filter(Boolean).map(esc).join(' · ')} · ${airHtml(m)}</div>
+        ${nx?`<div class="next" style="margin-top:6px">${esc(nx.text)}</div>`:''}</div></div></div>
+      ${state.loading?'<p class="meta"><span class="spin" aria-hidden="true"></span>Mise à jour depuis AniList…</p>':''}
+      <div class="det"><div>
+        <div class="box"><h2>Statut</h2><div class="chips">
+          ${keys.map(k=>`<button class="btn sm" data-set="${k}" aria-pressed="${st===k}">${esc(STATUS[k])}</button>`).join('')}
+          ${STATUS[st]?`<button class="btn sm danger" data-del="1">Retirer de Ma liste</button>`:''}</div>
+          <div class="chips" style="margin-top:12px"><button class="btn sm" data-wl="1" aria-pressed="${!!e?.wl}">${e?.wl?'✓ Dans la watchlist':'+ Ajouter à la watchlist'}</button></div></div>
+        <div class="box"><h2>Ma note</h2><div class="stars" role="group" aria-label="Note sur 5">
+          ${[1,2,3,4,5].map(n=>`<button data-star="${n}" class="${(e?.rating||0)>=n?'on':''}" aria-label="${n} sur 5">★</button>`).join('')}</div></div>
+        <div class="box"><h2>Mon avis</h2><textarea id="rev" placeholder="Ce que j'en ai pensé…">${esc(e?.review||'')}</textarea><div class="saved" id="sv"></div></div>
+        <div class="box"><h2>Synopsis</h2><div class="desc">${esc(clean(m.description))||'Pas de description.'}</div>
+          ${m.genres?.length?`<div class="chips" style="margin-top:12px">${m.genres.map(g=>`<span class="pill">${esc(g)}</span>`).join('')}</div>`:''}</div>
+      </div><div>
+        <div class="box"><h2>Saisons et films</h2>${ss.length?`<ol class="seasons">${ss.map(s=>`<li><img src="${esc(safeUrl(s.coverImage?.large))}" alt=""><div><b>${esc(title(s))}</b>
+          <div class="meta">${[FMT[s.format],s.episodes&&s.episodes+' ép.',fdate(s.startDate),AIR[s.status]].filter(Boolean).map(esc).join(' · ')}</div></div></li>`).join('')}</ol>`:'<p class="meta">…</p>'}
+          ${m.source?`<p class="meta" style="margin:12px 0 0">Œuvre originale (${esc((m.source.format||'manga').toLowerCase().replace('_',' '))}) : ${esc(SRC[m.source.status]||m.source.status||'inconnu')}.</p>`:''}</div>
+        <div class="box"><h2>Où regarder</h2>${ls.length?`<div class="chips">${ls.map(l=>`<a class="btn sm" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.site)}${l.language?' ('+esc(l.language)+')':''}</a>`).join('')}</div>`:`<p class="meta" style="margin:0">Aucune plateforme officielle connue d'AniList.</p>`}</div>
+        ${safeUrl(m.siteUrl)?`<a class="btn sm" href="${esc(m.siteUrl)}" target="_blank" rel="noopener">Voir sur AniList</a>`:''}
+      </div></div>`;
+  }
+};
+function rail(name,es,id){
+  if(!es.length)return '';
+  return `<section class="row"><div class="rowh"><h2>${esc(name)} <span class="n">${es.length}</span></h2>
+    <button class="btn sm" data-scroll="-1" aria-label="Précédent">‹</button><button class="btn sm" data-scroll="1" aria-label="Suivant">›</button></div>
+    <div class="rail">${es.map(e=>card(e.media,e.status,true)).join('')}</div></section>`;
+}
+function card(m,st,inList,wl){
+  const s=streams(m).slice(0,3).map(l=>esc(l.site)).join(', ');
+  const nx=(st==='waiting'||st==='watching')&&m.next;
+  const full=!inList, n=m.seasons?.length||1;
+  const dates=fdate(m.startDate)+(m.endDate?.year?' → '+fdate(m.endDate):'');
+  return `<article class="card" tabindex="0" data-id="${+m.id}">
+    <div class="poster"><img src="${esc(safeUrl(m.coverImage?.large))}" alt="" loading="lazy">${STATUS[st]?`<span class="pill ${esc(st)}">${esc(STATUS[st])}</span>`:''}${store.entries[m.id]?.wl&&!wl?'<span class="wlb" title="Dans la watchlist">♥</span>':''}${n>1?`<span class="cnt">${n} saisons</span>`:''}</div>
+    <div class="b"><h3>${esc(title(m))}</h3>
+      <div class="meta">${esc(dates)}${dates?' · ':''}${airHtml(m)}</div>
+      ${nx?`<div class="next">${esc(nx.text)}</div>`:''}
+      ${full&&m.description?`<p class="syn">${esc(clean(m.description))}</p>`:''}
+      ${full?`<div class="meta">Où regarder : ${s||'non renseigné'}</div>`:''}
+      ${full?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto">${wl?`${STATUS[st]?'':'<button class="btn sm pri" data-move="watching">Commencer</button>'}<button class="btn sm danger" data-rm="1">Retirer de la watchlist</button>`:actions(m.id)}</div>`:''}
+    </div></article>`;
+}
+function actions(id){
+  const e=store.entries[id]||{};
+  return `<button class="btn sm${e.wl?'':' pri'}" data-wl="1" aria-pressed="${!!e.wl}">${e.wl?'✓ Watchlist':'+ Watchlist'}</button>`+
+    (STATUS[e.status]?`<span class="meta" style="align-self:center">${esc(STATUS[e.status])}</span>`:`<button class="btn sm" data-add="watching">Ma liste</button>`);
+}
+/* ---------- Notifications ---------- */
+const DAY=864e5;
+function rel(when){if(!when)return '';const d=Math.round((new Date(when).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/DAY);
+  return d<=0?"aujourd'hui":d===1?'demain':d<31?`dans ${d} jours`:d<365?`dans ${Math.round(d/30)} mois`:`dans ${Math.round(d/365)} an(s)`}
+const nKey=i=>i.n?.text||i.m.fstatus?.code||'';
+function notifItems(){
+  const now=Date.now(),out=[];
+  for(const e of Object.values(store.entries)){
+    const m=e.media;if(!m?.fstatus||!STATUS[e.status])continue;
+    let n=m.next;if(n?.when&&n.when<now-DAY)n=null;
+    const code=m.fstatus.code;let group;
+    if(e.status==='completed')continue;
+    if(e.auto)group='new';
+    else if(!n)group='none';
+    else if(!n.when)group='unknown';
+    else group=n.when<now+7*DAY?'week':'later';
+    out.push({e,m,n,group,fresh:e.auto||(store.seen||{})[m.id]!==nKey({m,n})});
+  }
+  return out.sort((a,b)=>(a.n?.when??9e15)-(b.n?.when??9e15));
+}
+function nItem(i){
+  const r=rel(i.n?.when);
+  return `<article class="nitem${i.fresh&&i.group!=='none'?' fresh':''}" data-open="${+i.m.id}">
+    <img src="${esc(safeUrl(i.m.coverImage?.large))}" alt="">
+    <div><b>${esc(title(i.m))}</b>${i.fresh&&i.group!=='none'?' <span class="pill new">Nouveau</span>':''}
+      <div class="meta">${esc(STATUS[i.e.status])} · ${airHtml(i.m)}</div>
+      <div class="next">${esc(i.n?.text||'Aucune suite annoncée')}${r?` · <span class="rel">${esc(r)}</span>`:''}</div>
+      ${i.group==='new'?`<div class="meta" style="margin-top:4px">Repassé automatiquement de « Vu entièrement » à « En attente de suite ».</div>`:''}
+    </div></article>`;
+}
+const alertCount=()=>notifItems().filter(i=>i.fresh&&i.group!=='none').length;
+function updateBadge(){const b=$('#badge');if(!b)return;const n=alertCount();b.hidden=!n;b.textContent=n}
+function markSeen(){store.seen=store.seen||{};for(const i of notifItems()){store.seen[i.m.id]=nKey(i);delete i.e.auto}save();updateBadge()}
+function showPop(){
+  const it=notifItems().filter(i=>i.group==='new'||i.group==='week'||(i.fresh&&i.group!=='none'));
+  if(!it.length)return;
+  const p=$('#pop');
+  p.innerHTML=`<div class="poph"><h2>À venir pour vous</h2><button class="btn sm" id="popClose" aria-label="Fermer">✕</button></div>
+    <div class="nlist">${it.slice(0,4).map(nItem).join('')}</div>
+    <button class="btn pri" id="popAll" style="width:100%;justify-content:center;margin-top:10px">Voir toutes les notifications${it.length>4?` (${it.length})`:''}</button>`;
+  p.hidden=false;
+}
+function toolsHtml(){return `<div class="tools"><button class="btn" id="exp">Exporter mes données</button><button class="btn" id="imp">Importer une sauvegarde</button></div>`}
+
+/* =========================================================
+   Navigation et actions
+   ========================================================= */
+const state={view:'list',prev:'list',q:'',results:[],page:1,hasNext:false,id:null,media:null,loading:false,genres:[],recos:null,f:{genre:'',year:'',season:'',status:'',sort:'',plat:''}};
+function setHash(h){try{if(location.hash.slice(1)!==h)history.pushState(null,'','#'+h)}catch(e){}}
+function render(){
+  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===(state.view==='detail'?state.prev:state.view)));
+  $('#main').innerHTML=views[state.view]();
+  if(state.view==='notifs'){$('#pop').hidden=true;setTimeout(markSeen,1500)}
+}
+function go(v){
+  const m=/^anime-(\d+)$/.exec(v||'');
+  if(m)return openDetail(+m[1]);
+  state.view=views[v]&&v!=='detail'?v:'list';state.prev=state.view;setHash(state.view);render();window.scrollTo(0,0);
+  if(state.view==='discover'){
+    state.results.length?renderResults():runSearch();renderRecos();
+    if(!state.genres.length)AniList.genres().then(g=>{state.genres=g.filter(x=>x!=='Hentai');const f=$('#fg');
+      if(f)f.innerHTML='<option value="">Tous</option>'+state.genres.map(x=>`<option${x===state.f.genre?' selected':''}>${esc(x)}</option>`).join('')}).catch(()=>{});
+  }
+}
+async function openDetail(id){
+  if(state.view!=='detail')state.prev=state.view;
+  const known=mediaFor(id);
+  state.view='detail';state.id=known?.seasons?known.id:id;state.media=known?.seasons?known:null;state.loading=true;setHash('anime-'+state.id);render();window.scrollTo(0,0);
+  try{const [f]=await franchisesFor([id],!cache.has(id)||Date.now()-ctime.get(id)>36e5);if(state.view!=='detail'||(state.id!==id&&state.id!==f.id))return;
+    state.id=f.id;state.media=f;state.loading=false;setHash('anime-'+f.id);
+    if(store.entries[f.id]){store.entries[f.id].media=f;save()}
+    render();
+  }catch(e){state.loading=false;if(!state.media&&!store.entries[id])$('#main').innerHTML=`<p class="sub">Impossible de charger cet animé : ${esc(e.message)}</p>`;else render()}
+}
+function passes(m){const pl=state.f.plat.trim().toLowerCase(),fs=state.f.status;
+  return (!pl||streams(m).some(l=>l.site.toLowerCase().includes(pl)))&&(!fs||m.fstatus?.code===fs)}
+let searchSeq=0;
+async function runSearch(more){
+  const st=$('#st');if(!st)return;const seq=++searchSeq;loading(st,'Recherche sur AniList…');
+  const res=$('#res');if(res&&!more)res.innerHTML=Array(8).fill('<div class="skel"></div>').join('');
+  const btn=$('#loadMore');if(btn){btn.disabled=true;btn.innerHTML='<span class="spin" aria-hidden="true"></span>Chargement…'}
+  const f=state.f;if(!more){state.page=0;state.results=[]}
+  const apiStatus={finished:'FINISHED',airing:'RELEASING',upcoming:'NOT_YET_RELEASED'}[f.status];
+  const seen=new Set(state.results.map(x=>x.id));let added=0,tries=0;
+  try{
+    /* une page AniList contient souvent des saisons d'animés déjà affichés : on continue jusqu'à avoir assez de nouveaux animés */
+    do{
+      state.page++;tries++;
+      const p=await AniList.search({search:state.q,genres:f.genre?[f.genre]:[],year:+f.year||0,season:f.season,status:apiStatus,sort:f.sort,page:state.page});
+      if(seq!==searchSeq)return;
+      loading(st,more?`Chargement de nouveaux animés (page ${state.page})…`:'Regroupement des saisons…');if(btn)btn.innerHTML=`<span class="spin" aria-hidden="true"></span>Chargement… page ${state.page}`;
+      const fr=await franchisesFor(p.media.map(m=>m.id));
+      if(seq!==searchSeq)return;
+      for(const x of fr)if(!seen.has(x.id)){seen.add(x.id);state.results.push(x);if(passes(x))added++}
+      state.hasNext=p.pageInfo.hasNextPage;
+    }while(state.hasNext&&added<12&&tries<3);
+    renderResults();
+  }catch(e){if(seq===searchSeq){st.textContent='Impossible de joindre AniList ('+e.message+'). Si vous voyez ce message dans l\'aperçu de Claude, téléchargez le fichier et ouvrez-le directement dans votre navigateur.';renderResults(true)}}
+}
+function renderResults(keepStatus){
+  const r=$('#res');if(!r)return;
+  const pl=state.f.plat.trim().toLowerCase(), fs=state.f.status;
+  const list=state.results.filter(passes);
+  r.innerHTML=list.length?list.map(m=>card(m,store.entries[m.id]?.status)).join(''):`<div class="empty" style="grid-column:1/-1">Aucun résultat avec ces filtres.</div>`;
+  const filtered=state.f.genre||state.f.year||state.f.season||fs||pl;
+  if(!keepStatus)$('#st').textContent=(state.q?`Résultats pour « ${state.q} »`:filtered?'Résultats filtrés':'Tendances du moment')+` · ${list.length} animé(s)`+(pl||fs?` sur ${state.results.length} chargés`:'');
+  $('#more').innerHTML=state.hasNext?'<button class="btn" id="loadMore">Afficher plus</button>':'';
+}
+async function renderRecos(force){
+  const box=$('#recoRow');if(!box)return;
+  const es=Object.values(store.entries).filter(e=>STATUS[e.status]);
+  if(!es.length){box.innerHTML='';return}
+  const draw=()=>{const b=$('#recoRow');if(!b)return;const list=state.recos.filter(m=>!store.entries[m.id]).slice(0,20);
+    b.innerHTML=list.length?`<div class="rowh"><h2>Recommandé pour vous <span class="n">d'après vos animés les mieux notés</span></h2><button class="btn sm" id="recoRefresh">Actualiser</button>
+      <button class="btn sm" data-scroll="-1" aria-label="Précédent">‹</button><button class="btn sm" data-scroll="1" aria-label="Suivant">›</button></div>
+      <div class="rail">${list.map(m=>card(m)).join('')}</div>`:''};
+  const RKEY='mesAnimes.recos.v1';
+  if(!state.recos&&!force){try{const r=JSON.parse(localStorage.getItem(RKEY));if(r&&Date.now()-r.t<24*36e5)state.recos=r.list}catch(e){}}
+  if(state.recos&&!force)return draw();
+  box.innerHTML='<p class="meta"><span class="spin" aria-hidden="true"></span>Je prépare des recommandations…</p>';
+  const top=es.slice().sort((a,b)=>(b.rating||0)-(a.rating||0)||b.updatedAt-a.updatedAt).filter(e=>!e.rating||e.rating>=3).slice(0,5);
+  /* on prend les recommandations de chaque saison des animés choisis */
+  const seeds=[];for(const e of top)for(const s of (e.media.seasons||[{id:e.id}]).slice(0,2))seeds.push({id:s.id,w:e.rating||3});
+  try{const ms=await AniList.recos(seeds.slice(0,10).map(s=>s.id));const sc={};
+    for(const src of ms){const w=seeds.find(s=>s.id===src.id)?.w||3;
+      for(const n of src.recommendations?.nodes||[]){const id=n.mediaRecommendation?.id;if(!id)continue;sc[id]=(sc[id]||0)+w*Math.max(1,Math.log2(2+Math.max(0,n.rating||0)))}}
+    const ids=Object.keys(sc).map(Number).sort((a,b)=>sc[b]-sc[a]).slice(0,40);
+    const rm=await rootsOf(ids);const rs={};for(const i of ids){const r=rm.get(i);rs[r]=(rs[r]||0)+sc[i]}
+    const roots=Object.keys(rs).map(Number).filter(r=>!store.entries[r]).sort((a,b)=>rs[b]-rs[a]).slice(0,20);
+    state.recos=await franchisesFor(roots);draw();
+    try{localStorage.setItem(RKEY,JSON.stringify({t:Date.now(),list:state.recos}))}catch(e){}
+  }catch(e){console.warn(e);box.innerHTML='<p class="meta">Recommandations indisponibles pour le moment.</p>'}
+}
+function toggleWl(m){const on=!store.entries[m.id]?.wl;setEntry(m,{wl:on,wlAt:Date.now()});toast(on?'Ajouté à la watchlist':'Retiré de la watchlist')}
+const mediaFor=id=>(state.media?.id===id&&state.media)||state.results.find(x=>x.id===id)||state.recos?.find(x=>x.id===id)||store.entries[id]?.media;
+
+document.addEventListener('click',ev=>{
+  const t=ev.target;
+  const n=t.closest('#nav button');if(n)return go(n.dataset.v);
+  if(t.closest('#popClose')){$('#pop').hidden=true;return}
+  if(t.closest('#popAll'))return go('notifs');
+  const op=t.closest('[data-open]');if(op){$('#pop').hidden=true;return openDetail(+op.dataset.open)}
+  if(t.closest('#back'))return go(state.prev);
+  const sc=t.closest('[data-scroll]');if(sc){const r=sc.closest('.row').querySelector('.rail');r.scrollBy({left:+sc.dataset.scroll*r.clientWidth*.9,behavior:'smooth'});return}
+  const c=t.closest('.card');
+  if(c){const id=+c.dataset.id,m=mediaFor(id);
+    const a=t.closest('[data-add]');
+    if(a&&m){setEntry(m,{status:a.dataset.add});toast('Ajouté à Ma liste, en cours');a.parentNode.innerHTML=actions(id);return}
+    const w=t.closest('[data-wl]');if(w&&m){toggleWl(m);w.parentNode.innerHTML=actions(id);return}
+    const mv=t.closest('[data-move]');if(mv&&m){setEntry(m,{status:mv.dataset.move});toast('Déplacé dans Ma liste, en cours');return render()}
+    if(t.closest('[data-rm]')&&m){setEntry(m,{wl:false});toast('Retiré de la watchlist');return render()}
+    return openDetail(id);
+  }
+  if(state.view==='detail'){
+    const id=state.id,m=mediaFor(id);
+    const s=t.closest('[data-set]');if(s&&m){setEntry(m,{status:s.dataset.set});toast('Statut : '+STATUS[s.dataset.set]);return render()}
+    if(t.closest('[data-del]')&&m){setEntry(m,{status:null});toast('Retiré de Ma liste');return render()}
+    if(t.closest('[data-wl]')&&m){toggleWl(m);return render()}
+    const star=t.closest('[data-star]');
+    if(star&&m){const v=+star.dataset.star,cur=store.entries[id]?.rating||0;
+      setEntry(m,{rating:v===cur?0:v,status:store.entries[id]?.status||(isDone(m)?'completed':'waiting')});return render()}
+  }
+  if(t.id==='exp'){const b=new Blob([JSON.stringify(store,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='mes-animes-'+new Date().toLocaleDateString('fr-CA')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+  if(t.id==='imp')$('#importFile').click();
+  if(t.id==='loadMore')runSearch(true);
+  if(t.id==='recoRefresh')renderRecos(true);
+});
+let revT,platT;
+document.addEventListener('input',ev=>{
+  if(ev.target.id==='fp'){clearTimeout(platT);platT=setTimeout(()=>{state.f.plat=ev.target.value;renderResults()},250);return}
+  if(ev.target.id!=='rev')return;
+  const id=state.id,m=mediaFor(id),v=ev.target.value;$('#sv').textContent='…';
+  clearTimeout(revT);revT=setTimeout(()=>{if(!m)return;setEntry(m,{review:v,status:store.entries[id]?.status||(isDone(m)?'completed':'waiting')});const sv=$('#sv');if(sv)sv.textContent='Avis enregistré'},500);
+});
+document.addEventListener('change',ev=>{
+  const k={fg:'genre',fy:'year',fs:'season',fst:'status',fso:'sort'}[ev.target.id];
+  if(k){state.f[k]=ev.target.value;runSearch()}
+});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.classList?.contains('card'))openDetail(+ev.target.dataset.id)});
+document.addEventListener('submit',ev=>{if(ev.target.id==='sf'){ev.preventDefault();state.q=$('#q').value.trim();runSearch()}});
+$('#importFile').addEventListener('change',async ev=>{
+  try{const d=JSON.parse(await ev.target.files[0].text());if(!d.entries)throw 0;store=d;migrate();save();toast('Sauvegarde importée');go(state.prev);refreshAll()}
+  catch(e){toast('Fichier invalide')}ev.target.value='';
+});
+window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+window.AniList=AniList;
+/* mode webapp : fonctionne hors-ligne une fois installé (seulement en https) */
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+go(location.hash.slice(1)||'list');
+refreshAll();
+}
+</script>
+</body>
+</html>
